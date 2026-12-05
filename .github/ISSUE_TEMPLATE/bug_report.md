@@ -25,9 +25,14 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **System information**
- - Windows version
+ - Distribution and version (e.g. Arch, Omarchy, Ubuntu 24.04, Fedora 45)
+ - Desktop or compositor (e.g. GNOME, KDE, Hyprland), X11 or Wayland
+ - PipeWire version (`pipewire --version`)
  - Audio device
- - FxSound version
+ - FxSound version, and how you installed it (release package or built from source)
+ - FxSound log, if relevant: `~/.config/FxSound/`
+
+FxSound on Windows? Please report it to the original project: https://github.com/fxsound2/fxsound-app/issues
 
 **Additional context**
 Add any other context about the problem here.

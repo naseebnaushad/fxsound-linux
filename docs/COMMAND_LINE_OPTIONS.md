@@ -4,6 +4,12 @@ FxSound accepts a set of command line options that let you configure the app on 
 
 For example, run `fxsound.exe --preset="Bass Booster"` at any time to switch the running instance's preset without restarting it or affecting any other setting.
 
+The options are the same on Windows and Linux. The examples below use the Windows command `fxsound.exe`; on Linux, run `fxsound` instead, e.g. `fxsound --preset="Bass Booster"`. Linux differences:
+
+- `--output=<device>` takes the output's description as PipeWire shows it (the names in `wpctl status`, or in your desktop's sound settings).
+- `--status` writes the JSON to `~/.config/FxSound/status.json` instead of `%APPDATA%\FxSound\status.json`, and also prints it when FxSound is already running.
+- Global hotkeys are not available on Linux; bind commands like `fxsound --toggle_power` to keys in your desktop or compositor instead (see [linux/README.md](../linux/README.md#desktop-integration)).
+
 Each option's value must be attached directly to the option with `=` — e.g. `--power=1`. A space between the option and its value is **not** supported for these options; `--power 1` is parsed as two separate, unrelated arguments and the value is silently ignored.
 
 Options with numeric values that fall outside their valid range are silently reset to their default — no error is shown.

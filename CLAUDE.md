@@ -4,9 +4,16 @@ Guidance for Claude when working in this repository.
 
 ## Project overview
 
-FxSound is a digital audio enhancement application for Windows. It acts as a
-system-wide virtual soundcard, providing clean audio passthrough plus DSP-based
-effects for volume, timbre, and equalization.
+FxSound is a digital audio enhancement application. It acts as a system-wide
+virtual soundcard, providing clean audio passthrough plus DSP-based effects for
+volume, timbre, and equalization.
+
+This repository is fxsound-linux: the original FxSound (fxsound2/fxsound-app,
+Windows) plus a Linux port. Everything Linux-specific lives in `linux/` (see
+`linux/README.md`); on Linux a PipeWire virtual sink (`linux/audiopassthru/`)
+replaces the Windows driver. Shared GUI sources keep Windows code behind
+`#if JUCE_WINDOWS`, and every change must keep the Windows build working.
+Linux packages are built by `.github/workflows/linux-packages.yml`.
 
 ## Architecture
 
@@ -26,7 +33,9 @@ The application has three components, each with a different risk profile:
 
 ## Build environment
 
-- Visual Studio 2022, Windows SDK
+- Linux: `make` in `linux/` with JUCE 9.0.6 (see `linux/README.md`); tests are
+  `make test`, `linux/tests/gui_smoke.sh` and `linux/tests/live_e2e.sh`
+- Windows: Visual Studio 2022, Windows SDK
 - JUCE 6.1.6 for x64/x86; latest JUCE framework build for ARM64
 - Solution: `fxsound/Project/FxSound.sln`
 - Running the app locally requires FxSound's virtual audio driver to already

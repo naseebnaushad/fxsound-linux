@@ -158,6 +158,10 @@ jobs:
           and `fxsound --toggle_window` brings it back. See `/usr/share/doc/fxsound/README.md`.
 
           Not yet verified: the DSP output has not been compared against the Windows build.
+
+          FxSound is made by the FxSound team ([fxsound2/fxsound-app](https://github.com/fxsound2/fxsound-app));
+          this is the community Linux port, not an official FxSound release. Report Linux problems
+          [here](https://github.com/naseebnaushad/fxsound-linux/issues).
           EOF
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
             --title "FxSound for Linux $GITHUB_REF_NAME" --notes-file notes.md

@@ -1,9 +1,11 @@
 # FxSound for Linux
 
 A port of FxSound (DSP engine, audio passthrough and JUCE GUI) to Linux with
-PipeWire. The Windows build is unchanged; everything Linux-specific lives in
-this directory, and the shared GUI sources use `#if JUCE_WINDOWS` where they
-called Win32.
+PipeWire, based on the original [fxsound2/fxsound-app](https://github.com/fxsound2/fxsound-app).
+The Windows build is unchanged; everything Linux-specific lives in this
+directory, and the shared GUI sources use `#if JUCE_WINDOWS` where they called
+Win32. Report Linux problems at
+[fxsound-linux issues](https://github.com/naseebnaushad/fxsound-linux/issues).
 
 ## How it works
 
