@@ -56,7 +56,7 @@ Version: $version-$release~$distro
 Architecture: $arch
 Maintainer: naseebnaushad <150791316+naseebnaushad@users.noreply.github.com>
 Installed-Size: $(du -sk "$dest/usr" | cut -f1)
-Depends: $deps
+Depends: $deps, libxi6
 Recommends: pipewire, wireplumber
 Section: sound
 Priority: optional

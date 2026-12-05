@@ -45,7 +45,7 @@ below installed):
 
 Dependencies (Arch package names; use your distribution's `-dev` packages):
 
-    pipewire  freetype2  fontconfig  libx11 libxext libxinerama libxrandr libxcursor libxrender
+    pipewire  freetype2  fontconfig  libx11 libxext libxinerama libxrandr libxcursor libxrender libxi libxfixes
     mesa (libGL, libEGL)  curl  gcc  make  pkgconf
 
 JUCE 9.0.6 is the version `fxsound/JuceLibraryCode` was generated with:

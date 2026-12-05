@@ -7,7 +7,7 @@ pkgdesc='System-wide audio enhancer and equalizer (PipeWire)'
 arch=(x86_64)
 url='https://github.com/naseebnaushad/fxsound-linux'
 license=(AGPL-3.0-only)
-depends=(pipewire freetype2 fontconfig libx11 libxext libxinerama libxrandr libxcursor
+depends=(pipewire freetype2 fontconfig libx11 libxext libxinerama libxrandr libxcursor libxi
          libxrender libglvnd curl gcc-libs glibc)
 makedepends=(pkgconf)
 optdepends=('wireplumber: PipeWire session manager (sets the default output)')

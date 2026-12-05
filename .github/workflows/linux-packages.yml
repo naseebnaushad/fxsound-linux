@@ -47,15 +47,15 @@ jobs:
             apt-get update
             apt-get install -y --no-install-recommends build-essential pkg-config curl ca-certificates \
               libpipewire-0.3-dev libfreetype-dev libfontconfig-dev libx11-dev libxext-dev libxinerama-dev \
-              libxrandr-dev libxcursor-dev libxrender-dev libgl-dev libegl-dev libcurl4-openssl-dev ;;
+              libxrandr-dev libxcursor-dev libxrender-dev libxi-dev libxfixes-dev libgl-dev libegl-dev libcurl4-openssl-dev ;;
           rpm)
             dnf install -y --allowerasing gcc-c++ make pkgconf-pkg-config curl tar gzip findutils binutils \
               rpm-build pipewire-devel freetype-devel fontconfig-devel libX11-devel libXext-devel \
-              libXinerama-devel libXrandr-devel libXcursor-devel libXrender-devel mesa-libGL-devel \
+              libXinerama-devel libXrandr-devel libXcursor-devel libXrender-devel libXi-devel libXfixes-devel mesa-libGL-devel \
               mesa-libEGL-devel libcurl-devel ;;
           arch)
             pacman -Syu --noconfirm --needed base-devel pkgconf curl pipewire freetype2 fontconfig libx11 \
-              libxext libxinerama libxrandr libxcursor libxrender libglvnd mesa ;;
+              libxext libxinerama libxrandr libxcursor libxrender libxi libxfixes libglvnd mesa ;;
           esac
 
       - uses: actions/checkout@v5

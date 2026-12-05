@@ -9,6 +9,7 @@ Release:        %{pkgrelease}%{?dist}
 Summary:        %{pkgsummary}
 License:        AGPL-3.0-only
 URL:            %{pkgurl}
+Requires:       libXi
 Recommends:     pipewire
 Recommends:     wireplumber
 
