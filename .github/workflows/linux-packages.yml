@@ -70,13 +70,22 @@ jobs:
       - name: Build package
         env:
           JUCE_DIR: /opt/JUCE
+        # On failure the error lines also become an annotation on the run.
         run: |
+          status=0
           if [ "${{ matrix.fmt }}" = arch ]; then
             useradd -m builder
             chown -R builder "$GITHUB_WORKSPACE"
-            su builder -c "JUCE_DIR=$JUCE_DIR sh linux/packaging/build-package.sh arch dist"
+            su builder -c "JUCE_DIR=$JUCE_DIR sh linux/packaging/build-package.sh arch dist" > build.log 2>&1 || status=$?
           else
-            sh linux/packaging/build-package.sh "${{ matrix.fmt }}" dist
+            sh linux/packaging/build-package.sh "${{ matrix.fmt }}" dist > build.log 2>&1 || status=$?
+          fi
+          cat build.log
+          if [ "$status" -ne 0 ]; then
+            msg=$( (grep -n -i -E 'error|fatal|cannot|not found|No such' build.log | head -25; echo ---; tail -15 build.log) \
+              | cut -c1-300 | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=build failed (exit $status)::$msg"
+            exit "$status"
           fi
 
       - uses: actions/upload-artifact@v4
