@@ -60,6 +60,8 @@ FxSound application has three components.
 2. Audiopassthru module which is used by the application to interact with the audio devices
 3. DfxDsp module which is the DSP for processing audio
 
+The translations (`Resources/Strings`) come from the separate [fxsound2/Resources](https://github.com/fxsound2/Resources) repository, which the original project includes as a git submodule. This repository can't include it as a submodule (it uses SHA-256 object IDs), and the built translations are already in `fxsound/JuceLibraryCode/BinaryData.cpp`. To change them or to re-export from Projucer, clone it first: `git clone https://github.com/fxsound2/Resources.git Resources`.
+
 Due to the some limitations with Projucer, after exporting the Visual Studio solution from Projucer, few changes have to be made in the solution to build FxSound.
 1. Since the audiopassthru and DfxDsp dependency projects cannot be added to the solution when FxSound.sln is exported, open fxsound/Project/FxSound.sln in Visual Studio and add the existing projects audiopassthru/audiopassthru.vcxproj, dsp/DfxDsp.vcxproj.
 2. From FxSound_App project, add reference to audiopassthru and DfxDsp.
