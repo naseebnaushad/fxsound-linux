@@ -1,0 +1,163 @@
+name: Linux packages
+
+# Builds FxSound packages for each distribution in that distribution's own
+# container (the binaries link against its libraries), installs each one into a
+# fresh container of the same release to check its dependencies, and on a tag
+# v* publishes a GitHub release with all packages.
+
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['linux/**', 'dsp/**', 'fxsound/Source/**', '.github/workflows/linux-packages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JUCE_VERSION: '9.0.6'
+
+jobs:
+  build:
+    name: build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arch,         image: 'archlinux:latest', fmt: arch }
+          - { name: debian12,     image: 'debian:12',        fmt: deb }
+          - { name: debian13,     image: 'debian:13',        fmt: deb }
+          - { name: ubuntu24.04,  image: 'ubuntu:24.04',     fmt: deb }
+          - { name: ubuntu26.04,  image: 'ubuntu:26.04',     fmt: deb }
+          - { name: ubuntu26.10,  image: 'ubuntu:26.10',     fmt: deb }
+          - { name: fedora44,     image: 'fedora:44',        fmt: rpm }
+          - { name: fedora45,     image: 'fedora:45',        fmt: rpm }
+    steps:
+      # git is installed only after checkout, so checkout downloads the tree
+      # instead of cloning it.
+      - name: Install build dependencies
+        run: |
+          case "${{ matrix.fmt }}" in
+          deb)
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends build-essential pkg-config curl ca-certificates \
+              libpipewire-0.3-dev libfreetype-dev libfontconfig-dev libx11-dev libxext-dev libxinerama-dev \
+              libxrandr-dev libxcursor-dev libxrender-dev libgl-dev libegl-dev libcurl4-openssl-dev ;;
+          rpm)
+            dnf install -y --allowerasing gcc-c++ make pkgconf-pkg-config curl tar gzip findutils binutils \
+              rpm-build pipewire-devel freetype-devel fontconfig-devel libX11-devel libXext-devel \
+              libXinerama-devel libXrandr-devel libXcursor-devel libXrender-devel mesa-libGL-devel \
+              mesa-libEGL-devel libcurl-devel ;;
+          arch)
+            pacman -Syu --noconfirm --needed base-devel pkgconf curl pipewire freetype2 fontconfig libx11 \
+              libxext libxinerama libxrandr libxcursor libxrender libglvnd mesa ;;
+          esac
+
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Fetch JUCE ${{ env.JUCE_VERSION }}
+        run: |
+          curl -fsSL "https://github.com/juce-framework/JUCE/archive/refs/tags/$JUCE_VERSION.tar.gz" | tar -xz -C /opt
+          mv "/opt/JUCE-$JUCE_VERSION" /opt/JUCE
+
+      - name: Build package
+        env:
+          JUCE_DIR: /opt/JUCE
+        run: |
+          if [ "${{ matrix.fmt }}" = arch ]; then
+            useradd -m builder
+            chown -R builder "$GITHUB_WORKSPACE"
+            su builder -c "JUCE_DIR=$JUCE_DIR sh linux/packaging/build-package.sh arch dist"
+          else
+            sh linux/packaging/build-package.sh "${{ matrix.fmt }}" dist
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  verify:
+    name: install ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arch,         image: 'archlinux:latest', fmt: arch }
+          - { name: debian12,     image: 'debian:12',        fmt: deb }
+          - { name: debian13,     image: 'debian:13',        fmt: deb }
+          - { name: ubuntu24.04,  image: 'ubuntu:24.04',     fmt: deb }
+          - { name: ubuntu26.04,  image: 'ubuntu:26.04',     fmt: deb }
+          - { name: ubuntu26.10,  image: 'ubuntu:26.10',     fmt: deb }
+          - { name: fedora44,     image: 'fedora:44',        fmt: rpm }
+          - { name: fedora45,     image: 'fedora:45',        fmt: rpm }
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pkg-${{ matrix.name }}
+          path: dist
+      - name: Install into a clean system
+        run: |
+          case "${{ matrix.fmt }}" in
+          deb)  export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y ./dist/*.deb ;;
+          rpm)  dnf install -y ./dist/*.rpm ;;
+          arch) pacman -Syu --noconfirm; pacman -U --noconfirm ./dist/*.pkg.tar.zst ;;
+          esac
+      - name: Check the installed files
+        run: |
+          set -e
+          for f in /usr/lib/fxsound/FxSound /usr/lib/fxsound/fxsound-cli; do
+            if ldd "$f" | grep 'not found'; then echo "missing libraries for $f"; exit 1; fi
+          done
+          fxsound-cli --help
+          test -L /usr/bin/fxsound
+          test -f /usr/share/applications/fxsound.desktop
+          test "$(ls /usr/lib/fxsound/Factsoft/*.fac | wc -l)" -gt 0
+
+  release:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pkg-*
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'EOF'
+          FxSound for Linux (PipeWire). Download the package for your distribution:
+
+          | Distribution | Package | Install |
+          |---|---|---|
+          | Arch Linux, Omarchy | `fxsound-*-x86_64.pkg.tar.zst` | `sudo pacman -U fxsound-*.pkg.tar.zst` |
+          | Debian 12 / 13 | `fxsound_*~debian12_amd64.deb` / `~debian13` | `sudo apt install ./fxsound_*.deb` |
+          | Ubuntu 24.04 / 26.04 / 26.10 | `fxsound_*~ubuntu24.04_amd64.deb` etc. | `sudo apt install ./fxsound_*.deb` |
+          | Fedora 44 / 45 | `fxsound-*.fc44.x86_64.rpm` / `.fc45` | `sudo dnf install ./fxsound-*.rpm` |
+
+          Start it from your app launcher or with `fxsound`. It needs a running PipeWire session
+          (the default on all of these). Tray icon: shown on desktops with an XEmbed tray; on
+          Wayland bars without one (Omarchy's waybar, stock GNOME) FxSound runs as a normal window,
+          and `fxsound --toggle_window` brings it back. See `/usr/share/doc/fxsound/README.md`.
+
+          Not yet verified: the DSP output has not been compared against the Windows build.
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "FxSound for Linux $GITHUB_REF_NAME" --notes-file notes.md

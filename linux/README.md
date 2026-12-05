@@ -21,6 +21,24 @@ virtual audio driver. On Linux, PipeWire takes the driver's place:
   settings while FxSound is on, FxSound plays to that device and stays the default.
   The Windows version behaves the same way.
 
+## Install a release
+
+The [releases](https://github.com/naseebnaushad/fxsound-linux/releases) have
+packages for Arch Linux and Omarchy, Debian 12 and 13, Ubuntu 24.04, 26.04 and
+26.10, and Fedora 44 and 45 (x86_64):
+
+    sudo pacman -U fxsound-*.pkg.tar.zst          # Arch, Omarchy
+    sudo apt install ./fxsound_*~debian13_amd64.deb   # Debian / Ubuntu: pick your release
+    sudo dnf install ./fxsound-*.fc45.x86_64.rpm  # Fedora
+
+Each package is built in a container of its own release by
+`.github/workflows/linux-packages.yml`. Pushing a tag `v*` builds all of them,
+test-installs each one into a clean container, and publishes the release. To
+build one package yourself on the target distribution (with the dependencies
+below installed):
+
+    linux/packaging/build-package.sh arch|deb|rpm OUTDIR   # from the repository root
+
 ## Build
 
 Dependencies (Arch package names; use your distribution's `-dev` packages):

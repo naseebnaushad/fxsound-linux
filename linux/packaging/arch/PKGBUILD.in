@@ -1,0 +1,25 @@
+# Template: linux/packaging/build-package.sh arch OUTDIR fills in the
+# version and the source tree, then runs makepkg. Builds from the local tree.
+pkgname=fxsound
+pkgver=@VERSION@
+pkgrel=@RELEASE@
+pkgdesc='System-wide audio enhancer and equalizer (PipeWire)'
+arch=(x86_64)
+url='https://github.com/naseebnaushad/fxsound-linux'
+license=(AGPL-3.0-only)
+depends=(pipewire freetype2 fontconfig libx11 libxext libxinerama libxrandr libxcursor
+         libxrender libglvnd curl gcc-libs glibc)
+makedepends=(pkgconf)
+optdepends=('wireplumber: PipeWire session manager (sets the default output)')
+options=(!debug)
+_root='@ROOT@'
+
+build() {
+	make -C "$_root/linux" -j"$(nproc)"
+}
+
+package() {
+	make -C "$_root/linux" install DESTDIR="$pkgdir" PREFIX=/usr
+	install -Dm644 "$_root/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 "$_root/linux/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
