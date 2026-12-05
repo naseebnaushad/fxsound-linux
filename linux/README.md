@@ -30,7 +30,7 @@ packages for Arch Linux and Omarchy, Debian 12 and 13, Ubuntu 24.04, 26.04 and
 26.10, and Fedora 44 and 45 (x86_64):
 
     sudo pacman -U fxsound-*.pkg.tar.zst          # Arch, Omarchy
-    sudo apt install ./fxsound_*~debian13_amd64.deb   # Debian / Ubuntu: pick your release
+    sudo apt install ./fxsound_*debian13_amd64.deb   # Debian / Ubuntu: pick your release
     sudo dnf install ./fxsound-*.fc45.x86_64.rpm  # Fedora
 
 Each package is built in a container of its own release by

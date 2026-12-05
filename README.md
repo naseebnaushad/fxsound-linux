@@ -32,7 +32,7 @@ FxSound itself is made by the FxSound team: this project is based on [fxsound2/f
 Install the package for your distribution from the [releases](https://github.com/naseebnaushad/fxsound-linux/releases):
 
     sudo pacman -U fxsound-*.pkg.tar.zst                # Arch Linux, Omarchy
-    sudo apt install ./fxsound_*~debian13_amd64.deb     # Debian / Ubuntu (pick your release)
+    sudo apt install ./fxsound_*debian13_amd64.deb     # Debian / Ubuntu (pick your release)
     sudo dnf install ./fxsound-*.fc45.x86_64.rpm        # Fedora
 
 Then start FxSound from the app launcher or with `fxsound`. To build from source, see [linux/README.md](linux/README.md).
